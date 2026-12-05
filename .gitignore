@@ -8,6 +8,7 @@ ENV/
 .venv/
 
 .vscode/
+.vs/
 .idea/
 *.swp
 *.swo
