@@ -16,48 +16,52 @@ def get_required_env(name: str) -> str:
     """Получает обязательную переменную окружения."""
     value = os.getenv(name)
 
-    if not value:
+    if value is None or not value.strip():
         raise RuntimeError(f"Не задана переменная {name} в .env")
 
-    return value
+    return value.strip()
 
 
 # ==========================================
-# Переменные окружения (ровно 6)
+# Переменные окружения (К2)
 # ==========================================
 
 BOT_TOKEN = get_required_env("BOT_TOKEN")
 
-ADMIN_IDS = [
-    int(admin_id.strip())
-    for admin_id in get_required_env("ADMIN_IDS").split(",")
-    if admin_id.strip()
-]
+DATABASE_URL = get_required_env("DATABASE_URL")
 
-DB_HOST = get_required_env("DB_HOST")
+try:
+    ADMIN_IDS = [
+        int(admin_id.strip())
+        for admin_id in get_required_env("ADMIN_IDS").split(",")
+    ]
+except ValueError as error:
+    raise RuntimeError(
+        "Переменная ADMIN_IDS должна содержать ID через запятую"
+    ) from error
 
-DB_NAME = get_required_env("DB_NAME")
+LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO").strip() or "INFO"
 
-DB_USER = get_required_env("DB_USER")
+try:
+    DEFAULT_REMINDER_MINUTES = int(
+        os.getenv("DEFAULT_REMINDER_MINUTES", "15")
+    )
+except ValueError as error:
+    raise RuntimeError(
+        "DEFAULT_REMINDER_MINUTES должно быть целым числом"
+    ) from error
 
-DB_PASSWORD = get_required_env("DB_PASSWORD")
-
-
-# ==========================================
-# Константы приложения
-# ==========================================
-
-DB_PORT = 5432
-
-DAYS_OF_WEEK = (
-    "Понедельник",
-    "Вторник",
-    "Среда",
-    "Четверг",
-    "Пятница",
-    "Суббота",
-    "Воскресенье",
+TIMEZONE = (
+    os.getenv("TIMEZONE", "Asia/Krasnoyarsk").strip()
+    or "Asia/Krasnoyarsk"
 )
+
+
+# ==========================================
+# Константы приложения (К3)
+# ==========================================
+
+DAYS_OF_WEEK = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб"]
 
 REMINDER_DATETIME_FORMAT = "%d.%m.%Y %H:%M"
 

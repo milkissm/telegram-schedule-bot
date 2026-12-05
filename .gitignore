@@ -28,3 +28,4 @@ desktop.ini
 
 # Кэш инструментов
 .ruff_cache/
+.vs/
