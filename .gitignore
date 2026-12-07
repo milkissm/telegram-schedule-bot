@@ -1,12 +1,16 @@
+
+# Python
 __pycache__/
 *.py[cod]
 *$py.class
 
+# Virtual environments
 venv/
 env/
 ENV/
 .venv/
 
+# IDE and editors
 .vscode/
 .vs/
 .idea/
@@ -15,18 +19,30 @@ ENV/
 *~
 .Zed/
 
+# Databases
 *.db
 *.sqlite3
 
+# Environment variables and secrets
 .env
+.env.*
+!.env.example
 
+# Logs
+*.log
+logs/
+
+# Testing and code quality
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# Temporary files
+*.tmp
+
+# Operating system files
 .DS_Store
 Thumbs.db
 desktop.ini
-
-*.tmp
-*.log
-
-# Кэш инструментов
-.ruff_cache/
-.vs/
