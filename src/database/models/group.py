@@ -5,18 +5,24 @@
 Группа с двумя подгруппами хранится двумя строками.
 """
 
+from typing import TYPE_CHECKING
+
 from sqlalchemy import (
     Boolean,
     CheckConstraint,
     ForeignKey,
+    Index,
     SmallInteger,
     String,
     UniqueConstraint,
     text,
 )
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from src.database.models.base import Base
+
+if TYPE_CHECKING:
+    from src.database.models.course import Course
 
 
 class Group(Base):
@@ -26,6 +32,7 @@ class Group(Base):
     __table_args__ = (
         UniqueConstraint("course_id", "name", "subgroup"),
         CheckConstraint("subgroup BETWEEN 1 AND 2", name="ck_groups_subgroup"),
+        Index("ix_groups_course_name", "course_id", "name"),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -39,4 +46,9 @@ class Group(Base):
         Boolean,
         nullable=False,
         server_default=text("true"),
+    )
+
+    course: Mapped["Course"] = relationship(
+        back_populates="groups",
+        lazy="selectin",
     )
