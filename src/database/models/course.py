@@ -5,6 +5,7 @@
 """
 
 from datetime import datetime
+from typing import TYPE_CHECKING
 
 from sqlalchemy import (
     CheckConstraint,
@@ -15,9 +16,13 @@ from sqlalchemy import (
     UniqueConstraint,
     func,
 )
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from src.database.models.base import Base
+
+if TYPE_CHECKING:
+    from src.database.models.group import Group
+    from src.database.models.institute import Institute
 
 
 class Course(Base):
@@ -47,4 +52,13 @@ class Course(Base):
         DateTime,
         nullable=False,
         server_default=func.now(),
+    )
+
+    institute: Mapped["Institute"] = relationship(
+        back_populates="courses",
+        lazy="selectin",
+    )
+    groups: Mapped[list["Group"]] = relationship(
+        back_populates="course",
+        lazy="selectin",
     )
