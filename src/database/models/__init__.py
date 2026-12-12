@@ -6,6 +6,7 @@
 """
 
 from src.database.models.base import Base
+from src.database.models.course import Course
 from src.database.models.institute import Institute
 
-__all__ = ["Base", "Institute"]
+__all__ = ["Base", "Course", "Institute"]
