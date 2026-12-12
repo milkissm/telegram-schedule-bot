@@ -1,4 +1,3 @@
-
 import asyncio
 from logging.config import fileConfig
 
@@ -7,6 +6,7 @@ from sqlalchemy import pool
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import async_engine_from_config
 
+from src.database.models import Base
 from src.utils.config import DATABASE_URL
 
 
@@ -18,14 +18,11 @@ if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
 # Получаем адрес базы данных из .env
-config.set_main_option(
-    "sqlalchemy.url",
-    DATABASE_URL.replace("%", "%%")
-)
+config.set_main_option("sqlalchemy.url", DATABASE_URL.replace("%", "%%"))
 
-# Модели SQLAlchemy подключим в эпике 3.
-# Пока автогенерация миграций не используется.
-target_metadata = None
+# Метаданные моделей: по ним Alembic сравнивает код и схему базы.
+# Импорт пакета models регистрирует в Base.metadata все модели.
+target_metadata = Base.metadata
 
 
 def run_migrations_offline() -> None:
@@ -38,6 +35,7 @@ def run_migrations_offline() -> None:
         target_metadata=target_metadata,
         literal_binds=True,
         dialect_opts={"paramstyle": "named"},
+        compare_type=True,
     )
 
     with context.begin_transaction():
@@ -50,6 +48,7 @@ def do_run_migrations(connection: Connection) -> None:
     context.configure(
         connection=connection,
         target_metadata=target_metadata,
+        compare_type=True,
     )
 
     with context.begin_transaction():

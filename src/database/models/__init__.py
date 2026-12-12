@@ -1,0 +1,11 @@
+"""SQLAlchemy-модели проекта.
+
+Импорт любой модели в этом пакете регистрирует её таблицу в
+``Base.metadata``. Именно поэтому Alembic импортирует пакет целиком:
+модели, не попавшие в импорт, автогенерация не увидит.
+"""
+
+from src.database.models.base import Base
+from src.database.models.institute import Institute
+
+__all__ = ["Base", "Institute"]
