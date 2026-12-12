@@ -49,6 +49,7 @@ telegram-schedule-bot/
 │   │   ├── connection.py              # Подключение к PostgreSQL
 │   │   ├── models/                    # SQLAlchemy-модели (таблицы БД)
 │   │   │   ├── __init__.py
+│   │   │   ├── base.py                # Базовый класс Base (DeclarativeBase)
 │   │   │   ├── user.py                # Модель пользователя
 │   │   │   ├── institute.py           # Справочник институтов
 │   │   │   ├── course.py              # Справочник курсов
