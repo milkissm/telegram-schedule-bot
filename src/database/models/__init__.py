@@ -9,5 +9,6 @@ from src.database.models.base import Base
 from src.database.models.course import Course
 from src.database.models.group import Group
 from src.database.models.institute import Institute
+from src.database.models.user import User
 
-__all__ = ["Base", "Course", "Group", "Institute"]
+__all__ = ["Base", "Course", "Group", "Institute", "User"]
