@@ -13,6 +13,7 @@ from src.database.models.institute import Institute
 from src.database.models.note import Note
 from src.database.models.reminder import Reminder
 from src.database.models.schedule import Schedule
+from src.database.models.settings import Settings
 from src.database.models.user import User
 
 __all__ = [
@@ -24,5 +25,6 @@ __all__ = [
     "Note",
     "Reminder",
     "Schedule",
+    "Settings",
     "User",
 ]
