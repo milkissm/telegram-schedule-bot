@@ -1,12 +1,13 @@
 """Занятия в расписании.
 
-Таблица ``schedule`` (см. docs/database_schema.md, §3.5). Одна строка —
+Таблица ``schedule`` (см. docs/database_schema.md, §3.5). Одна строка:
 одно занятие одной группы в конкретную неделю, день и пару.
 """
 
 from sqlalchemy import (
     CheckConstraint,
     ForeignKey,
+    Index,
     SmallInteger,
     String,
     UniqueConstraint,
@@ -37,6 +38,7 @@ class Schedule(Base):
             "pair_number BETWEEN 1 AND 8",
             name="ck_schedule_pair_number",
         ),
+        Index("ix_schedule_group_subject", "group_id", "subject"),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
