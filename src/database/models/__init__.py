@@ -1,15 +1,3 @@
-<<<<<<< HEAD
-"""Базовый класс моделей базы данных."""
-
-from sqlalchemy.orm import DeclarativeBase
-
-
-class Base(DeclarativeBase):
-    """Базовый класс для всех моделей SQLAlchemy."""
-
-
-from src.database.models.settings import Settings
-=======
 """SQLAlchemy-модели проекта.
 
 Импорт любой модели в этом пакете регистрирует её таблицу в
@@ -25,6 +13,7 @@ from src.database.models.institute import Institute
 from src.database.models.note import Note
 from src.database.models.reminder import Reminder
 from src.database.models.schedule import Schedule
+from src.database.models.settings import Settings
 from src.database.models.user import User
 
 __all__ = [
@@ -36,6 +25,6 @@ __all__ = [
     "Note",
     "Reminder",
     "Schedule",
+    "Settings",
     "User",
 ]
->>>>>>> origin/main
