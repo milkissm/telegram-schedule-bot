@@ -1,4 +1,3 @@
-
 import os
 from pathlib import Path
 
@@ -26,35 +25,36 @@ def get_required_env(name: str) -> str:
 # Переменные окружения (К2)
 # ==========================================
 
-BOT_TOKEN = get_required_env("BOT_TOKEN")
-
 DATABASE_URL = get_required_env("DATABASE_URL")
 
-try:
-    ADMIN_IDS = [
-        int(admin_id.strip())
-        for admin_id in get_required_env("ADMIN_IDS").split(",")
-    ]
-except ValueError as error:
-    raise RuntimeError(
-        "Переменная ADMIN_IDS должна содержать ID через запятую"
-    ) from error
+
+def get_bot_token() -> str:
+    """Токен бота. Читается при вызове, а не при импорте модуля.
+
+    Миграциям и скриптам инициализации БД токен не нужен: если требовать его
+    на уровне импорта, `alembic` и `scripts/init_db.py` падают без .env бота.
+    """
+
+    return get_required_env("BOT_TOKEN")
+
+
+def get_admin_ids() -> list[int]:
+    """Список Telegram ID администраторов из переменной ADMIN_IDS."""
+
+    try:
+        return [int(admin_id.strip()) for admin_id in get_required_env("ADMIN_IDS").split(",")]
+    except ValueError as error:
+        raise RuntimeError("Переменная ADMIN_IDS должна содержать ID через запятую") from error
+
 
 LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO").strip() or "INFO"
 
 try:
-    DEFAULT_REMINDER_MINUTES = int(
-        os.getenv("DEFAULT_REMINDER_MINUTES", "15")
-    )
+    DEFAULT_REMINDER_MINUTES = int(os.getenv("DEFAULT_REMINDER_MINUTES", "15"))
 except ValueError as error:
-    raise RuntimeError(
-        "DEFAULT_REMINDER_MINUTES должно быть целым числом"
-    ) from error
+    raise RuntimeError("DEFAULT_REMINDER_MINUTES должно быть целым числом") from error
 
-TIMEZONE = (
-    os.getenv("TIMEZONE", "Asia/Krasnoyarsk").strip()
-    or "Asia/Krasnoyarsk"
-)
+TIMEZONE = os.getenv("TIMEZONE", "Asia/Krasnoyarsk").strip() or "Asia/Krasnoyarsk"
 
 
 # ==========================================

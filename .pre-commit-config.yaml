@@ -12,6 +12,9 @@ repos:
       - id: check-yaml               # проверяет синтаксис YAML
       - id: check-json               # проверяет синтаксис JSON
       - id: check-merge-conflict     # не даёт закоммитить маркеры конфликта
+      - id: check-added-large-files  # не даёт закоммитить файл больше 1 МБ
+        args: [--maxkb=1024]
+        exclude: ^docs/archive/      # в архиве тяжёлые файлы хранятся намеренно
 
   # Линтер и форматтер. Ruff заменяет flake8 + black + isort.
   - repo: https://github.com/astral-sh/ruff-pre-commit

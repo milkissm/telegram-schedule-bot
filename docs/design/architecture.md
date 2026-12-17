@@ -49,6 +49,7 @@ telegram-schedule-bot/
 │   │   ├── connection.py              # Подключение к PostgreSQL
 │   │   ├── models/                    # SQLAlchemy-модели (таблицы БД)
 │   │   │   ├── __init__.py
+│   │   │   ├── base.py                # Базовый класс Base (DeclarativeBase)
 │   │   │   ├── user.py                # Модель пользователя
 │   │   │   ├── institute.py           # Справочник институтов
 │   │   │   ├── course.py              # Справочник курсов
@@ -68,7 +69,11 @@ telegram-schedule-bot/
 │       ├── config.py                  # Загрузка настроек из .env и константы
 │       ├── logger.py                  # Настройка логирования
 │       └── helpers.py                 # Общие утилиты (форматирование времени и т.д.)
+├── alembic.ini                        # Конфигурация Alembic (задача 2.2)
 ├── migrations/                        # Миграции БД, создаются командой alembic init (задача 2.2)
+├── scripts/                           # Скрипты
+│   ├── __init__.py
+│   └── init_db.py                     # Инициализация БД и применение миграций (задача 2.3)
 ├── tests/                             # Тесты
 │   ├── __init__.py
 │   ├── test_parsers/
@@ -79,7 +84,7 @@ telegram-schedule-bot/
 │       └── __init__.py
 ├── .github/
 │   └── pull_request_template.md        # Шаблон описания pull request (задача 2.11)
-├── docs/                              # Документация проекта
+├── docs/                              # Документация (требования, дизайн, диаграммы, архив)
 ├── logs/                              # Логи бота (в git попадает только .gitkeep)
 ├── data/                              # Тестовые данные (sample_groups.json)
 ├── .env.example                       # Пример файла с переменными окружения
