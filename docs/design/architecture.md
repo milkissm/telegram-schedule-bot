@@ -86,7 +86,7 @@ telegram-schedule-bot/
 │       └── __init__.py
 ├── .github/
 │   └── pull_request_template.md        # Шаблон описания pull request (задача 2.11)
-├── docs/                              # Документация (требования, дизайн, диаграммы, архив)
+├── docs/                              # Документация (требования, дизайн, диаграммы, setup.md, архив)
 ├── logs/                              # Логи бота (в git попадает только .gitkeep)
 ├── data/                              # Тестовые данные (sample_groups.json)
 ├── .env.example                       # Пример файла с переменными окружения
