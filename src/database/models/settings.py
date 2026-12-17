@@ -1,4 +1,3 @@
-﻿
 """Model of the bot's global study settings."""
 
 from datetime import date, datetime
@@ -6,7 +5,7 @@ from datetime import date, datetime
 from sqlalchemy import CheckConstraint, Date, DateTime, SmallInteger, func
 from sqlalchemy.orm import Mapped, mapped_column
 
-from src.database.models import Base
+from src.database.models.base import Base
 
 
 class Settings(Base):
