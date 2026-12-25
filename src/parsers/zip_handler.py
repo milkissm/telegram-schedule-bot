@@ -16,6 +16,31 @@ class ArchiveUnpackError(Exception):
     """Ошибка проверки или распаковки ZIP-архива."""
 
 
+def cleanup_temp_dir(temp_dir: Path) -> None:
+    """Удаляет временную папку и всё её содержимое."""
+
+    if temp_dir is None or not str(temp_dir).strip():
+        return
+
+    temp_dir = Path(temp_dir)
+
+    if not temp_dir.exists() or not temp_dir.is_dir():
+        return
+
+    def handle_readonly(func, path, error):
+        """Снимает атрибут только для чтения и повторяет операцию."""
+        Path(path).chmod(
+            stat.S_IWRITE | stat.S_IREAD | stat.S_IEXEC
+        )
+        func(path)
+
+    shutil.rmtree(
+        temp_dir,
+        ignore_errors=False,
+        onexc=handle_readonly,
+    )
+
+
 def extract_zip(archive_path: Path) -> Path:
     """Безопасно распаковывает ZIP-архив во временную папку."""
 
