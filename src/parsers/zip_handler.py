@@ -1,7 +1,8 @@
-﻿import shutil
+import shutil
 import stat
 import tempfile
 import zipfile
+from dataclasses import dataclass
 from pathlib import Path, PurePosixPath, PureWindowsPath
 
 from src.utils.config import (
@@ -14,6 +15,56 @@ from src.utils.config import (
 
 class ArchiveUnpackError(Exception):
     """Ошибка проверки или распаковки ZIP-архива."""
+
+
+@dataclass
+class ArchiveScan:
+    """Результат классификации файлов распакованного архива."""
+
+    excel_files: list[Path]
+    other_files: list[Path]
+    nested_files: list[Path]
+
+
+def collect_excel_files(temp_dir: Path) -> ArchiveScan:
+    """Отбирает Excel-файлы из корня и классифицирует остальные файлы."""
+
+    temp_dir = Path(temp_dir)
+
+    excel_files = []
+    other_files = []
+    nested_files = []
+
+    for file_path in sorted(temp_dir.rglob("*")):
+        if not file_path.is_file():
+            continue
+
+        relative_path = file_path.relative_to(temp_dir)
+
+        # Игнорируем служебные файлы macOS и Windows.
+        if (
+            "__MACOSX" in relative_path.parts
+            or file_path.name in {".DS_Store", "Thumbs.db"}
+        ):
+            continue
+
+        # Проверяем расширение без учёта регистра.
+        if file_path.suffix.lower() not in ALLOWED_EXTENSIONS:
+            if len(relative_path.parts) == 1:
+                other_files.append(file_path)
+            continue
+
+        # Excel-файлы из вложенных папок не обрабатываем.
+        if len(relative_path.parts) > 1:
+            nested_files.append(file_path)
+        else:
+            excel_files.append(file_path)
+
+    return ArchiveScan(
+        excel_files=excel_files,
+        other_files=other_files,
+        nested_files=nested_files,
+    )
 
 
 def extract_zip(archive_path: Path) -> Path:
@@ -46,12 +97,14 @@ def extract_zip(archive_path: Path) -> Path:
         with zipfile.ZipFile(archive_path, "r") as archive:
             entries = []
 
-            # Считаем количество файлов и общий размер распаковки.
+            # Проверяем содержимое архива.
             for info in archive.infolist():
                 filename = info.filename
 
                 if not filename:
-                    raise ArchiveUnpackError("В архиве обнаружен файл без имени.")
+                    raise ArchiveUnpackError(
+                        "В архиве обнаружен файл без имени."
+                    )
 
                 # Проверяем путь даже у записей каталогов.
                 normalized_name = filename.replace("\\", "/")
@@ -73,15 +126,16 @@ def extract_zip(archive_path: Path) -> Path:
                 if info.is_dir():
                     continue
 
-                # Игнорируем служебные файлы macOS.
+                # Игнорируем служебные файлы.
                 if (
                     "__MACOSX" in zip_path.parts
-                    or zip_path.name == ".DS_Store"
+                    or zip_path.name in {".DS_Store", "Thumbs.db"}
                 ):
                     continue
 
                 # Запрещаем символические ссылки и специальные файлы.
                 file_type = stat.S_IFMT(info.external_attr >> 16)
+
                 if file_type not in (0, stat.S_IFREG):
                     raise ArchiveUnpackError(
                         f"Недопустимый тип файла: {filename}"
@@ -110,18 +164,12 @@ def extract_zip(archive_path: Path) -> Path:
                     f"{MAX_UNPACKED_SIZE_MB} МБ."
                 )
 
-            extracted_count = 0
-
             for info, zip_path in entries:
                 # Вложенные ZIP-архивы запрещены.
                 if zip_path.suffix.lower() == ".zip":
                     raise ArchiveUnpackError(
                         f"Вложенные ZIP-архивы запрещены: {info.filename}"
                     )
-
-                # Пропускаем файлы неподдерживаемых форматов.
-                if zip_path.suffix.lower() not in ALLOWED_EXTENSIONS:
-                    continue
 
                 # Формируем путь назначения.
                 destination = root.joinpath(*zip_path.parts)
@@ -143,13 +191,6 @@ def extract_zip(archive_path: Path) -> Path:
                 with archive.open(info, "r") as source:
                     with destination.open("wb") as target:
                         shutil.copyfileobj(source, target)
-
-                extracted_count += 1
-
-            if extracted_count == 0:
-                raise ArchiveUnpackError(
-                    "В архиве нет файлов .xls или .xlsx."
-                )
 
         return temp_dir
 
