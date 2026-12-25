@@ -254,6 +254,16 @@ def _header(rows: list[list[str]]) -> tuple[dict[str, str], int]:
             key = _LABELS[match[1].casefold()]
             end = labels[n + 1].start() if n + 1 < len(labels) else len(text)
             value = text[match.end() : end].strip(" ,;:-")
+
+            if key == "short_name" and value:
+                # Ограничиваем название института концом ячейки.
+                offset = match.end()
+                for cell in cells:
+                    if offset < len(cell):
+                        value = cell[offset:].strip(" ,;:-")[: len(value)]
+                        break
+                    offset -= len(cell) + 1
+
             if value and key != "academic_year":
                 fields.setdefault(key, value)
 
