@@ -66,3 +66,11 @@ DAYS_OF_WEEK = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб"]
 REMINDER_DATETIME_FORMAT = "%d.%m.%Y %H:%M"
 
 MAX_MESSAGE_LENGTH = 4096
+# ==========================================
+# Константы ZIP-архивов (Эпик 4)
+# ==========================================
+
+MAX_ARCHIVE_SIZE_MB = 20
+MAX_ARCHIVE_FILES = 50
+MAX_UNPACKED_SIZE_MB = 200
+ALLOWED_EXTENSIONS = (".xls", ".xlsx")
