@@ -5,7 +5,11 @@ from pathlib import Path
 import pytest
 
 from src.parsers import zip_handler
-from src.parsers.zip_handler import ArchiveUnpackError, extract_zip
+from src.parsers.zip_handler import (
+    ArchiveUnpackError,
+    cleanup_temp_dir,
+    extract_zip,
+)
 
 
 def create_zip(path: Path, files: dict[str, bytes]) -> None:
@@ -88,5 +92,60 @@ def test_cleanup_after_unpack_error(tmp_path, monkeypatch):
 
     with pytest.raises(ArchiveUnpackError):
         extract_zip(archive_path)
+
+    assert not temp_dir.exists()
+
+
+def test_cleanup_temp_dir(tmp_path):
+    """Проверяет удаление временной папки с файлами."""
+
+    temp_dir = tmp_path / "temporary"
+    temp_dir.mkdir()
+
+    file_path = temp_dir / "schedule.xlsx"
+    file_path.write_text("test", encoding="utf-8")
+
+    cleanup_temp_dir(temp_dir)
+
+    assert not temp_dir.exists()
+
+
+def test_cleanup_temp_dir_repeat_call(tmp_path):
+    """Проверяет повторный вызов очистки."""
+
+    temp_dir = tmp_path / "temporary"
+    temp_dir.mkdir()
+
+    cleanup_temp_dir(temp_dir)
+    cleanup_temp_dir(temp_dir)
+
+    assert not temp_dir.exists()
+
+
+def test_cleanup_temp_dir_readonly_file(tmp_path):
+    """Проверяет удаление папки с файлом только для чтения."""
+
+    temp_dir = tmp_path / "temporary"
+    temp_dir.mkdir()
+
+    file_path = temp_dir / "readonly.txt"
+    file_path.write_text("test", encoding="utf-8")
+    file_path.chmod(0o444)
+
+    cleanup_temp_dir(temp_dir)
+
+    assert not temp_dir.exists()
+
+def test_cleanup_temp_dir_nested_dirs(tmp_path):
+    """Проверяет удаление временной папки с вложенными каталогами."""
+
+    temp_dir = tmp_path / "temporary"
+    nested_dir = temp_dir / "folder" / "nested"
+    nested_dir.mkdir(parents=True)
+
+    file_path = nested_dir / "schedule.xlsx"
+    file_path.write_text("test", encoding="utf-8")
+
+    cleanup_temp_dir(temp_dir)
 
     assert not temp_dir.exists()
